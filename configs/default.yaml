@@ -1,0 +1,51 @@
+# =============================================================================
+# TerraSentinel — Default Config
+# =============================================================================
+
+data:
+  root_dir: "~/Downloads/glad_ard_downloads/annual_merged"
+  label_dir: null                   # Hansen GFW labels (null = use pseudo-labels)
+  train_pairs:                      # (T1_year, T2_year)
+    - [2011, 2012]
+  test_pairs:
+    - [2012, 2013]
+    - [2013, 2014]
+    - [2014, 2015]
+  patch_size: 256
+  stride: 128                       # overlap between patches (stride < patch_size)
+  n_bands: 7                        # spectral bands from GLAD ARD
+  nodata_value: 0
+  min_valid_frac: 0.5               # skip patches with >50% nodata
+
+model:
+  name: "unet"                      # "unet" | "bit" | "siamese_unet"
+  in_channels: 14                   # n_bands * 2 (early fusion)
+  n_classes: 1
+  base_channels: 64
+
+  # BIT-specific
+  bit:
+    backbone: "resnet18"
+    token_len: 4
+    n_heads: 8
+    n_transformer_layers: 4
+    dropout: 0.1
+
+training:
+  epochs: 50
+  batch_size: 8
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  bce_weight: 0.5                   # BCE + Dice combined loss
+  pos_weight: 3.0                   # upweight change class (imbalanced)
+  scheduler: "cosine"               # "cosine" | "step" | "none"
+  early_stop_patience: 10
+  seed: 42
+  num_workers: 4
+
+paths:
+  checkpoint_dir: "checkpoints"
+  log_dir: "logs"
+  results_dir: "results"
+
+device: "mps"                       # "cuda" | "mps" | "cpu" (auto-detected at runtime)
